@@ -27,7 +27,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserType } from "@/lib/data-types";
-import { useGetCurrentUserQuery } from "@/lib/redux/api";
+import { useGetCurrentUserQuery, useSignOutMutation } from "@/lib/redux/api";
+import { getMutationError } from "@/lib/utils";
+import { toast } from "react-toastify";
 
 const routes = [
   { label: "Home", href: "/" },
@@ -43,6 +45,7 @@ const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const { data, isLoading } = useGetCurrentUserQuery();
+  const [signOut, { isLoading: isSignningOut }] = useSignOutMutation();
 
   useEffect(() => setMounted(true), []);
   useEffect(() => setMobileOpen(false), [pathname]);
@@ -58,6 +61,15 @@ const Navbar = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
   if (isDashboard) return null;
+
+  const handlSignOut = async () => {
+    const res = await signOut();
+    if (res.data) {
+      toast.success("Sign in successfull!");
+    } else {
+      toast.error(getMutationError(res.error));
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50">
@@ -163,8 +175,17 @@ const Navbar = () => {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    nativeButton={false}
+                    onClick={handlSignOut}
+
+                    // render={<Link href="/login" />}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Log out{" "}
+                  </Button>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -174,14 +195,14 @@ const Navbar = () => {
                 variant="ghost"
                 size="sm"
                 nativeButton={false}
-                render={<Link href="/login" />}
+                render={<Link href="/sign-in" />}
               >
                 Log in
               </Button>
               <Button
                 size="sm"
                 nativeButton={false}
-                render={<Link href="/signup" />}
+                render={<Link href="/sign-up" />}
               >
                 Sign up
               </Button>

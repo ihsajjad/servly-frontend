@@ -22,10 +22,11 @@ export const api = createApi({
     credentials: "include",
   }),
   reducerPath: "api",
-  tagTypes: [],
+  tagTypes: ["CurrentUser"],
   endpoints: (builder) => ({
     getCurrentUser: builder.query<ApiResponse<UserType>, void>({
       query: () => "/api/user/me",
+      providesTags: ["CurrentUser"],
     }),
 
     signUp: builder.mutation<ApiResponse<UserType>, FormData>({
@@ -47,8 +48,20 @@ export const api = createApi({
         body: data,
       }),
     }),
+
+    signOut: builder.mutation<ApiResponse, void>({
+      query: (data) => ({
+        url: "/api/user/sign-out",
+        method: "POST",
+      }),
+      invalidatesTags: ["CurrentUser"],
+    }),
   }),
 });
 
-export const { useSignUpMutation, useSignInMutation, useGetCurrentUserQuery } =
-  api;
+export const {
+  useSignUpMutation,
+  useSignInMutation,
+  useGetCurrentUserQuery,
+  useSignOutMutation,
+} = api;
