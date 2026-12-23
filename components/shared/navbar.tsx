@@ -47,6 +47,8 @@ const Navbar = () => {
   useEffect(() => setMounted(true), []);
   useEffect(() => setMobileOpen(false), [pathname]);
 
+  const isDashboard = pathname.startsWith("/dashboard");
+
   const user: UserType | null = data?.data ?? null;
 
   const isActive = (href: string) =>
@@ -54,6 +56,8 @@ const Navbar = () => {
 
   const toggleTheme = () =>
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
+
+  if (isDashboard) return null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50">

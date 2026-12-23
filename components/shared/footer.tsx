@@ -6,13 +6,19 @@ import { Wrench, Mail, Phone, MapPin } from "lucide-react";
 import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePathname } from "next/navigation";
 
 const Footer = () => {
+  const pathname = usePathname();
+
   const [year, setYear] = useState<string>("");
+  const isDashboard = pathname.startsWith("/dashboard");
 
   useEffect(() => {
     setYear(new Date().getFullYear().toString());
   }, []);
+
+  if (isDashboard) return null;
 
   return (
     <footer className="border-t border-border/60 bg-muted/30">
