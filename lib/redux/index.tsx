@@ -10,10 +10,12 @@ import {
   useSelector,
 } from "react-redux";
 import { api } from "./api";
+import authReducer from "./features/authSlice";
 
 /* COMBINE REDUCERS */
 const rootReducer = combineReducers({
   [api.reducerPath]: api.reducer,
+  auth: authReducer, // 👈 add this
 });
 
 /* CONFIGURE STORE */

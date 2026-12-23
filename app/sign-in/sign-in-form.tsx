@@ -8,6 +8,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { useSignInMutation } from "@/lib/redux/api";
 import { toast } from "react-toastify";
 import { getMutationError } from "@/lib/utils";
+import { useDispatch } from "react-redux";
+import { setUser } from "@/lib/redux/features/authSlice";
 
 export type SignInInputType = {
   email: string;
@@ -15,6 +17,8 @@ export type SignInInputType = {
 };
 
 const SignInForm = () => {
+  const dispatch = useDispatch();
+
   const [showPassword, setShowPassword] = useState(false);
 
   const [signIn, { isLoading }] = useSignInMutation();
@@ -31,6 +35,7 @@ const SignInForm = () => {
     const res = await signIn(data);
 
     if (res.data) {
+      dispatch(setUser(res.data.data)); // filling the state
       toast.success("Sign in successfull!");
     } else {
       toast.error(getMutationError(res.error));

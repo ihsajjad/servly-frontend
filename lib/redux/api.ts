@@ -1,14 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { UserType } from "../data-types";
 
-type ApiError = {
-  status: number;
-  data: {
-    success: boolean;
-    message: string;
-  };
-};
-
 // Union type for either a successful response or a Zod validation error
 export type ApiResponse<T = unknown> = {
   success: boolean;

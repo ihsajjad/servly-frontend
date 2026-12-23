@@ -30,6 +30,9 @@ import { UserType } from "@/lib/data-types";
 import { useGetCurrentUserQuery, useSignOutMutation } from "@/lib/redux/api";
 import { getMutationError } from "@/lib/utils";
 import { toast } from "react-toastify";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/lib/redux";
+import { setUser } from "@/lib/redux/features/authSlice";
 
 const routes = [
   { label: "Home", href: "/" },
@@ -39,12 +42,15 @@ const routes = [
 ];
 
 const Navbar = () => {
+  const dispatch = useDispatch();
+
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { data, isLoading } = useGetCurrentUserQuery();
+  const { user, isLoading } = useSelector((state: RootState) => state.auth);
+
   const [signOut, { isLoading: isSignningOut }] = useSignOutMutation();
 
   useEffect(() => setMounted(true), []);
@@ -52,7 +58,7 @@ const Navbar = () => {
 
   const isDashboard = pathname.startsWith("/dashboard");
 
-  const user: UserType | null = data?.data ?? null;
+  // const user: UserType | null = data?.data ?? null;
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -64,6 +70,8 @@ const Navbar = () => {
 
   const handlSignOut = async () => {
     const res = await signOut();
+    dispatch(setUser(null)); // clearing the state
+
     if (res.data) {
       toast.success("Sign in successfull!");
     } else {

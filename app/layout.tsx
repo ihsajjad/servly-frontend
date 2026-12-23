@@ -5,6 +5,7 @@ import StoreProvider from "@/lib/redux";
 import Navbar from "@/components/shared/navbar";
 import Footer from "@/components/shared/footer";
 import { ToastContainer } from "react-toastify";
+import { AuthSync } from "@/components/shared/auth-sync";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             draggable={true}
             theme="light"
           />
+          <AuthSync />
         </StoreProvider>
       </body>
     </html>
