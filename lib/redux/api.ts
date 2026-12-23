@@ -24,6 +24,10 @@ export const api = createApi({
   reducerPath: "api",
   tagTypes: [],
   endpoints: (builder) => ({
+    getCurrentUser: builder.query<ApiResponse<UserType>, void>({
+      query: () => "/api/user/me",
+    }),
+
     signUp: builder.mutation<ApiResponse<UserType>, FormData>({
       query: (data) => ({
         url: "/api/user/sign-up",
@@ -31,7 +35,20 @@ export const api = createApi({
         body: data,
       }),
     }),
+
+    signIn: builder.mutation<
+      ApiResponse<UserType>,
+      { email: string; password: string }
+    >({
+      query: (data) => ({
+        url: "/api/user/sign-in",
+        method: "POST",
+        headers: { "Content-Type": "Application/json" },
+        body: data,
+      }),
+    }),
   }),
 });
 
-export const { useSignUpMutation } = api;
+export const { useSignUpMutation, useSignInMutation, useGetCurrentUserQuery } =
+  api;

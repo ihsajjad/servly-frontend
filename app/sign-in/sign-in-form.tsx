@@ -5,6 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
+import { useSignInMutation } from "@/lib/redux/api";
+import { toast } from "react-toastify";
+import { getMutationError } from "@/lib/utils";
 
 export type SignInInputType = {
   email: string;
@@ -13,6 +16,8 @@ export type SignInInputType = {
 
 const SignInForm = () => {
   const [showPassword, setShowPassword] = useState(false);
+
+  const [signIn, { isLoading }] = useSignInMutation();
 
   const {
     register,
@@ -23,7 +28,13 @@ const SignInForm = () => {
   });
 
   const onSubmit = async (data: SignInInputType) => {
-    // handle submit
+    const res = await signIn(data);
+
+    if (res.data) {
+      toast.success("Sign in successfull!");
+    } else {
+      toast.error(getMutationError(res.error));
+    }
   };
 
   return (
@@ -97,9 +108,9 @@ const SignInForm = () => {
       <Button
         type="submit"
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isLoading}
       >
-        {isSubmitting ? "Signing in..." : "Sign in"}
+        {isSubmitting || isLoading ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

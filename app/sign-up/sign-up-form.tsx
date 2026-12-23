@@ -57,7 +57,7 @@ const SignUpForm = () => {
     if (data.avatar) formData.append("avatar", data.avatar);
 
     const res = await signUp(formData);
-    console.log(res);
+
     if (res.data) {
       toast.success("Sign up successfull!");
     } else {
@@ -236,9 +236,9 @@ const SignUpForm = () => {
       <Button
         type="submit"
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isLoading}
       >
-        {isSubmitting ? "Creating account..." : "Sign up"}
+        {isSubmitting || isLoading ? "Creating account..." : "Sign up"}
       </Button>
     </form>
   );

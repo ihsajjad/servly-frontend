@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserType } from "@/lib/data-types";
+import { useGetCurrentUserQuery } from "@/lib/redux/api";
 
 const routes = [
   { label: "Home", href: "/" },
@@ -41,17 +42,12 @@ const Navbar = () => {
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const { data, isLoading } = useGetCurrentUserQuery();
+
   useEffect(() => setMounted(true), []);
   useEffect(() => setMobileOpen(false), [pathname]);
 
-  // Replace with real auth state later
-  const user: UserType | null = {
-    _id: "65f1a2b3c4d5e6f7a8b9c0d1",
-    avatar: "https://i.pravatar.cc/150?img=12",
-    name: "Rahim Uddin",
-    email: "rahim.uddin@example.com",
-    role: "CUSTOMER",
-  };
+  const user: UserType | null = data?.data ?? null;
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -60,9 +56,9 @@ const Navbar = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-[backdrop-filter]:bg-background/50">
+    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left — Logo */}
+        {/* Logo */}
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-2.5"
@@ -76,7 +72,7 @@ const Navbar = () => {
           </span>
         </Link>
 
-        {/* Center — Routes (desktop) */}
+        {/* Desktop routes */}
         <ul className="hidden items-center gap-1 rounded-full border border-border/60 bg-muted/40 p-1 md:flex">
           {routes.map((r) => {
             const active = isActive(r.href);
@@ -97,7 +93,7 @@ const Navbar = () => {
           })}
         </ul>
 
-        {/* Right — Theme toggle + Profile + Mobile menu trigger */}
+        {/* Right */}
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
             variant="ghost"
@@ -117,7 +113,12 @@ const Navbar = () => {
             )}
           </Button>
 
-          {user ? (
+          {isLoading ? (
+            <div className="hidden items-center gap-2 md:flex">
+              <div className="h-7 w-16 animate-pulse rounded-md bg-muted" />
+              <div className="h-7 w-20 animate-pulse rounded-md bg-muted" />
+            </div>
+          ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
                 aria-label="Open user menu"
@@ -143,7 +144,6 @@ const Navbar = () => {
                     </div>
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
-
                 <DropdownMenuSeparator />
                 <DropdownMenuItem render={<Link href="/dashboard" />}>
                   <LayoutDashboard className="mr-2 h-4 w-4" />
@@ -166,16 +166,24 @@ const Navbar = () => {
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-2 md:flex">
-              <Button variant="ghost" size="sm" render={<Link href="/login" />}>
+              <Button
+                variant="ghost"
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/login" />}
+              >
                 Log in
               </Button>
-              <Button size="sm" render={<Link href="/signup" />}>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={<Link href="/signup" />}
+              >
                 Sign up
               </Button>
             </div>
           )}
 
-          {/* Mobile menu trigger */}
           <Button
             variant="ghost"
             size="icon"
@@ -221,16 +229,18 @@ const Navbar = () => {
             );
           })}
         </ul>
-        {!user && (
+        {!user && !isLoading && (
           <div className="flex flex-col gap-2 border-t border-border/60 px-4 py-3">
             <Button
               variant="outline"
+              nativeButton={false}
               render={<Link href="/login" />}
               onClick={() => setMobileOpen(false)}
             >
               Log in
             </Button>
             <Button
+              nativeButton={false}
               render={<Link href="/signup" />}
               onClick={() => setMobileOpen(false)}
             >
