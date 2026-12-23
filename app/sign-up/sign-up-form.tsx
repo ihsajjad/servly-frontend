@@ -6,6 +6,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSignUpMutation } from "@/lib/redux/api";
+import { Bounce, toast } from "react-toastify";
+import { getMutationError } from "@/lib/utils";
 
 export type UserInputType = {
   name: string;
@@ -19,6 +22,8 @@ const SignUpForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
+  const [signUp, { isLoading }] = useSignUpMutation();
 
   const {
     register,
@@ -45,7 +50,19 @@ const SignUpForm = () => {
   };
 
   const onSubmit = async (data: UserInputType) => {
-    console.log(data);
+    const formData = new FormData();
+    formData.append("name", data.name);
+    formData.append("email", data.email);
+    formData.append("password", data.password);
+    if (data.avatar) formData.append("avatar", data.avatar);
+
+    const res = await signUp(formData);
+    console.log(res);
+    if (res.data) {
+      toast.success("Sign up successfull!");
+    } else {
+      toast.error(getMutationError(res.error));
+    }
   };
 
   return (

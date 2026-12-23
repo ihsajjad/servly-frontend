@@ -4,6 +4,7 @@ import "./globals.css";
 import StoreProvider from "@/lib/redux";
 import Navbar from "@/components/shared/navbar";
 import Footer from "@/components/shared/footer";
+import { ToastContainer } from "react-toastify";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +32,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           {children}
           <Footer />
+          <ToastContainer
+            position="bottom-right"
+            autoClose={5000}
+            hideProgressBar={false}
+            closeOnClick={false}
+            pauseOnHover={true}
+            draggable={true}
+            theme="light"
+          />
         </StoreProvider>
       </body>
     </html>

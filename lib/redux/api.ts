@@ -1,11 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-
-// Union type for either a successful response or a Zod validation error
-export type ApiResponse<T = any> = {
-  success: boolean;
-  message: string;
-  data: T;
-};
+import { UserType } from "../data-types";
 
 type ApiError = {
   status: number;
@@ -15,6 +9,13 @@ type ApiError = {
   };
 };
 
+// Union type for either a successful response or a Zod validation error
+export type ApiResponse<T = unknown> = {
+  success: boolean;
+  message: string;
+  data: T;
+};
+
 export const api = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -22,7 +23,15 @@ export const api = createApi({
   }),
   reducerPath: "api",
   tagTypes: [],
-  endpoints: (builder) => ({}),
+  endpoints: (builder) => ({
+    signUp: builder.mutation<ApiResponse<UserType>, FormData>({
+      query: (data) => ({
+        url: "/api/user/sign-up",
+        method: "POST",
+        body: data,
+      }),
+    }),
+  }),
 });
 
-export const {} = api;
+export const { useSignUpMutation } = api;
