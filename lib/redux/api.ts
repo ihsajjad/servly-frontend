@@ -1,5 +1,10 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { ProviderProfileType, UserType } from "../data-types";
+import {
+  PaginatedData,
+  ProviderProfileType,
+  ProvidersQuery,
+  UserType,
+} from "../data-types";
 import { ProviderApplyPayload } from "@/app/provider-apply/(components)/provider-application-form";
 
 // Union type for either a successful response or a Zod validation error
@@ -69,8 +74,14 @@ export const api = createApi({
       }),
     }),
 
-    getProviders: builder.query<ApiResponse<UserType>, void>({
-      query: () => "/api/provider/get-providers",
+    getProviders: builder.query<
+      ApiResponse<PaginatedData<ProviderProfileType>>,
+      ProvidersQuery
+    >({
+      query: (params) => ({
+        url: "/api/provider/all-providers",
+        params,
+      }),
       providesTags: ["Providers"],
     }),
   }),

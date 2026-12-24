@@ -11,7 +11,15 @@ export type ProviderStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
 
 export type ProviderProfileType = {
   _id: string;
-  userId: string;
+  userId:
+    | string
+    | {
+        _id: string;
+        name: string;
+        email: string;
+        avatar?: string;
+        phone?: string;
+      };
   bio?: string;
   skills: string[];
   experienceYears: number;
@@ -24,8 +32,8 @@ export type ProviderProfileType = {
   status: ProviderStatus;
   ratingAvg: number;
   totalReviews: number;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type PaginatedData<T = unknown> = {
@@ -34,4 +42,14 @@ export type PaginatedData<T = unknown> = {
   limit: number;
   total: number;
   pages: number;
+};
+
+export type ProvidersQuery = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  city?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
 };
