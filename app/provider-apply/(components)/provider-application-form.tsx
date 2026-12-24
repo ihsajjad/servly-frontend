@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { Plus, X, UploadCloud, Loader2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Card,
   CardContent,
@@ -18,11 +25,13 @@ import {
 import { toast } from "react-toastify";
 import {
   useApplyProviderMutation,
+  useGetCategoriesQuery,
   useUploadFileMutation,
 } from "@/lib/redux/api";
 import { getMutationError } from "@/lib/utils";
 
 export type ProviderApplyPayload = {
+  categoryId: string;
   bio: string;
   skills: string[];
   experienceYears: number;
@@ -35,6 +44,7 @@ export type ProviderApplyPayload = {
 };
 
 type FormValues = {
+  categoryId: string;
   bio: string;
   skills: { value: string }[];
   experienceYears: number;
@@ -53,7 +63,6 @@ type UploadedFile = {
   preview: string;
 };
 
-/* ---------- Reusable upload field ---------- */
 function FileUploadField({
   label,
   hint,
@@ -80,7 +89,6 @@ function FileUploadField({
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (!file.type.startsWith("image/")) {
       setUploadError("Please upload an image file");
       return;
@@ -89,7 +97,6 @@ function FileUploadField({
       setUploadError("File must be under 5MB");
       return;
     }
-
     setUploadError(null);
     setUploading(true);
     try {
@@ -169,11 +176,12 @@ function FileUploadField({
   );
 }
 
-/* ---------- Main form ---------- */
 export default function ProviderApplyForm() {
   const router = useRouter();
   const [uploadFile] = useUploadFileMutation();
   const [applyProvider, { isLoading: submitting }] = useApplyProviderMutation();
+  const { data: catData, isLoading: catLoading } = useGetCategoriesQuery();
+  const categories = catData?.data ?? [];
 
   const {
     register,
@@ -184,6 +192,7 @@ export default function ProviderApplyForm() {
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
+      categoryId: "",
       bio: "",
       skills: [{ value: "" }],
       experienceYears: 0,
@@ -251,6 +260,7 @@ export default function ProviderApplyForm() {
     }
 
     const payload: ProviderApplyPayload = {
+      categoryId: values.categoryId,
       bio: values.bio.trim(),
       skills: cleanSkills,
       experienceYears: Number(values.experienceYears),
@@ -271,6 +281,8 @@ export default function ProviderApplyForm() {
     }
   };
 
+  const NO_CATEGORY = "__none__";
+
   return (
     <Card className="border-border/70 bg-card/80 shadow-xl backdrop-blur-sm">
       <CardHeader>
@@ -286,6 +298,62 @@ export default function ProviderApplyForm() {
           className="space-y-6"
           noValidate
         >
+          {/* ---------- Category ---------- */}
+          <div className="space-y-2">
+            <Label htmlFor="categoryId">
+              Service category <span className="text-destructive">*</span>
+            </Label>
+            <Controller
+              control={control}
+              name="categoryId"
+              rules={{ required: "Category is required" }}
+              render={({ field }) => (
+                <Select
+                  value={field.value || NO_CATEGORY}
+                  onValueChange={(v) =>
+                    field.onChange(v === NO_CATEGORY ? "" : v)
+                  }
+                  disabled={catLoading}
+                >
+                  <SelectTrigger
+                    id="categoryId"
+                    aria-invalid={!!errors.categoryId}
+                  >
+                    <SelectValue placeholder="Select the type of service you offer">
+                      {(() => {
+                        const selected = categories.find(
+                          (c) => c._id === field.value,
+                        );
+                        if (!selected) return null;
+                        return (
+                          <>
+                            {selected.icon && (
+                              <span className="mr-1.5">{selected.icon}</span>
+                            )}
+                            {selected.name}
+                          </>
+                        );
+                      })()}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c._id} value={c._id}>
+                        {c.icon && <span className="mr-1.5">{c.icon}</span>}
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.categoryId && (
+              <p className="text-xs text-destructive">
+                {errors.categoryId.message}
+              </p>
+            )}
+          </div>
+
           {/* ---------- Bio ---------- */}
           <div className="space-y-2">
             <Label htmlFor="bio">

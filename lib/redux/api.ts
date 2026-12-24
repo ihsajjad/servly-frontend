@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import {
+  CategoryType,
   PaginatedData,
   ProviderProfileType,
   ProvidersQuery,
@@ -25,6 +26,20 @@ export const api = createApi({
   reducerPath: "api",
   tagTypes: ["CurrentUser", "Providers", "Users"],
   endpoints: (builder) => ({
+    // =============================== PUBLIC APIS ==========================================
+    uploadFile: builder.mutation<ApiResponse<{ url: string }>, FormData>({
+      query: (data) => ({
+        url: "/api/global/upload",
+        method: "POST",
+        body: data,
+      }),
+    }),
+
+    getCategories: builder.query<ApiResponse<CategoryType[]>, void>({
+      query: () => "/api/global/all-categories",
+    }),
+
+    // ================================ USER APIS =========================================
     getCurrentUser: builder.query<ApiResponse<UserType>, void>({
       query: () => "/api/user/me",
       providesTags: ["CurrentUser"],
@@ -92,14 +107,6 @@ export const api = createApi({
       invalidatesTags: ["Users"],
     }),
 
-    uploadFile: builder.mutation<ApiResponse<{ url: string }>, FormData>({
-      query: (data) => ({
-        url: "/api/global/upload",
-        method: "POST",
-        body: data,
-      }),
-    }),
-
     applyProvider: builder.mutation<
       ApiResponse<ProviderProfileType>,
       ProviderApplyPayload
@@ -138,6 +145,8 @@ export const api = createApi({
 });
 
 export const {
+  useUploadFileMutation,
+  useGetCategoriesQuery,
   useSignUpMutation,
   useSignInMutation,
   useGetCurrentUserQuery,
@@ -145,7 +154,6 @@ export const {
   useGetUsersQuery,
   useChangeUserRoleMutation,
   useChangeBlockStatusMutation,
-  useUploadFileMutation,
   useApplyProviderMutation,
   useGetProvidersQuery,
   useChangeProviderStatusMutation,

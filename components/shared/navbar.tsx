@@ -73,7 +73,7 @@ const Navbar = () => {
 
     if (res.data) {
       dispatch(clearUser()); // clearing the state
-      dispatch(api.util.invalidateTags(["CurrentUser"])); // force refetch
+      // dispatch(api.util.invalidateTags(["CurrentUser"])); // force refetch
 
       toast.success("Sign in successfull!");
     } else {

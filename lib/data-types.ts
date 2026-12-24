@@ -66,3 +66,12 @@ export type UsersQuery = {
   sortBy?: string;
   sortOrder?: "asc" | "desc";
 };
+
+export type CategoryType = {
+  _id: string;
+  name: string;
+  slug: string;
+  icon?: string;
+  createdAt: string;
+  updatedAt: string;
+};
