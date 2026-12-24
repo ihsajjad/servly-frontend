@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import SignUpForm from "./sign-up-form";
 
-export const SignUpPage = () => {
+const SignUpPage = () => {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
       {/* Decorative background */}
