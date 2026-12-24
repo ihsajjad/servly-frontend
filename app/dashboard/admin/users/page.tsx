@@ -62,7 +62,11 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/shared/loading";
 import EmptyState from "@/components/shared/empty-state";
-import { useChangeUserRoleMutation, useGetUsersQuery } from "@/lib/redux/api";
+import {
+  useChangeBlockStatusMutation,
+  useChangeUserRoleMutation,
+  useGetUsersQuery,
+} from "@/lib/redux/api";
 import { getMutationError } from "@/lib/utils";
 import type { UserRoleType, UserType } from "@/lib/data-types";
 
@@ -121,7 +125,7 @@ const UsersPage = () => {
   });
 
   const [changeRole] = useChangeUserRoleMutation();
-  //   const [toggleBlock] = useToggleBlockUserMutation();
+  const [toggleBlock] = useChangeBlockStatusMutation();
 
   const users = data?.data.data ?? [];
   const total = data?.data.total ?? 0;
@@ -144,20 +148,20 @@ const UsersPage = () => {
 
   const handleToggleBlock = async (user: UserType) => {
     setPendingId(user._id);
-    // try {
-    //   const res = await toggleBlock({
-    //     userId: user._id,
-    //     isBlocked: !user.isBlocked,
-    //   }).unwrap();
-    //   toast.success(
-    //     res.message || (user.isBlocked ? "User unblocked" : "User blocked"),
-    //   );
-    // } catch (err) {
-    //   toast.error(getMutationError(err));
-    // } finally {
-    //   setPendingId(null);
-    //   setPendingBlock(null);
-    // }
+    try {
+      const res = await toggleBlock({
+        userId: user._id,
+        isBlocked: !user.isBlocked,
+      }).unwrap();
+      toast.success(
+        res.message || (user.isBlocked ? "User unblocked" : "User blocked"),
+      );
+    } catch (err) {
+      toast.error(getMutationError(err));
+    } finally {
+      setPendingId(null);
+      setPendingBlock(null);
+    }
   };
 
   const columns: ColumnDef<UserType>[] = [

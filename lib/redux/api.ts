@@ -79,6 +79,19 @@ export const api = createApi({
       invalidatesTags: ["Users"],
     }),
 
+    changeBlockStatus: builder.mutation<
+      ApiResponse<UserType>,
+      { userId: string; isBlocked: boolean }
+    >({
+      query: (data) => ({
+        url: "/api/user/change-isblock",
+        method: "PUT",
+        headers: { "Content-Type": "Application/json" },
+        body: data,
+      }),
+      invalidatesTags: ["Users"],
+    }),
+
     uploadFile: builder.mutation<ApiResponse<{ url: string }>, FormData>({
       query: (data) => ({
         url: "/api/global/upload",
@@ -131,6 +144,7 @@ export const {
   useSignOutMutation,
   useGetUsersQuery,
   useChangeUserRoleMutation,
+  useChangeBlockStatusMutation,
   useUploadFileMutation,
   useApplyProviderMutation,
   useGetProvidersQuery,
