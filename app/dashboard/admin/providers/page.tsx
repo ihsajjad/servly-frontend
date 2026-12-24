@@ -49,8 +49,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/shared/loading";
 import EmptyState from "@/components/shared/empty-state";
 import PrivateRoute from "@/components/shared/private-route";
-import { useGetProvidersQuery } from "@/lib/redux/api";
+import {
+  useChangeProviderStatusMutation,
+  useGetProvidersQuery,
+} from "@/lib/redux/api";
 import type { ProviderProfileType, ProviderStatus } from "@/lib/data-types";
+import { toast } from "react-toastify";
+import { getMutationError } from "@/lib/utils";
 
 const statusStyles: Record<ProviderStatus, string> = {
   PENDING:
@@ -128,10 +133,26 @@ const ProvidersPage = () => {
     sortBy,
     sortOrder,
   });
+  const [changeStatus, { isLoading: isChangingStatus }] =
+    useChangeProviderStatusMutation();
 
   const providers = data?.data.data ?? [];
   const total = data?.data.total ?? 0;
   const pages = data?.data.pages ?? 1;
+
+  const handleStatusChange = async (
+    providerId: string,
+    status: ProviderStatus,
+  ) => {
+    try {
+      const res = await changeStatus({ providerId, status }).unwrap();
+      toast.success(
+        res.message || `Provider marked as ${status.toLowerCase()}`,
+      );
+    } catch (err) {
+      toast.error(getMutationError(err));
+    }
+  };
 
   const columns = useMemo<ColumnDef<ProviderProfileType>[]>(
     () => [
@@ -216,16 +237,25 @@ const ProvidersPage = () => {
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  disabled={p.status === "VERIFIED"}
+                  disabled={p.status === "VERIFIED" || isChangingStatus}
                   className="text-emerald-600 focus:text-emerald-600"
+                  onClick={() => handleStatusChange(p._id, "VERIFIED")}
                 >
                   <Check className="mr-2 h-4 w-4" /> Verify
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  disabled={p.status === "REJECTED"}
+                  disabled={p.status === "REJECTED" || isChangingStatus}
                   className="text-destructive focus:text-destructive"
+                  onClick={() => handleStatusChange(p._id, "REJECTED")}
                 >
                   <XIcon className="mr-2 h-4 w-4" /> Reject
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  disabled={p.status === "SUSPENDED" || isChangingStatus}
+                  onClick={() => handleStatusChange(p._id, "SUSPENDED")}
+                >
+                  <XIcon className="mr-2 h-4 w-4" /> Suspend
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

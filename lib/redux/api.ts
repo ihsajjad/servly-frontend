@@ -3,6 +3,7 @@ import {
   PaginatedData,
   ProviderProfileType,
   ProvidersQuery,
+  ProviderStatus,
   UserType,
 } from "../data-types";
 import { ProviderApplyPayload } from "@/app/provider-apply/(components)/provider-application-form";
@@ -84,6 +85,19 @@ export const api = createApi({
       }),
       providesTags: ["Providers"],
     }),
+
+    changeProviderStatus: builder.mutation<
+      ApiResponse<ProviderProfileType>,
+      { providerId: string; status: ProviderStatus }
+    >({
+      query: (data) => ({
+        url: "/api/provider/change-status",
+        method: "PUT",
+        headers: { "Content-Type": "Application/json" },
+        body: data,
+      }),
+      invalidatesTags: ["Providers"],
+    }),
   }),
 });
 
@@ -95,4 +109,5 @@ export const {
   useUploadFileMutation,
   useApplyProviderMutation,
   useGetProvidersQuery,
+  useChangeProviderStatusMutation,
 } = api;
