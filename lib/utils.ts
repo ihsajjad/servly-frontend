@@ -3,17 +3,26 @@ import { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
 export { cn } from "cn";
 
-// helper — put in lib/error.ts
-export function getMutationError(
-  error: FetchBaseQueryError | SerializedError,
-): string {
-  // 1. HTTP error from server with a body
-  if ("data" in error) {
-    const body = error.data as { message?: string } | undefined;
-    if (body?.message) return body.message;
+export function getMutationError(error: unknown): string {
+  // FetchBaseQueryError has `status`
+  if (typeof error === "object" && error !== null && "status" in error) {
+    const e = error as FetchBaseQueryError;
+    if ("data" in e) {
+      const body = e.data as { message?: string } | undefined;
+      if (body?.message) return body.message;
+    }
+    if (e.status === "FETCH_ERROR") return "Network error. Please try again.";
+    if (e.status === "PARSING_ERROR") return "Unexpected server response.";
+    if (typeof e.status === "number") return `Request failed (${e.status})`;
   }
-  // 2. SerializedError (client-side throw)
-  if ("message" in error && error.message) return error.message;
-  // 3. Network / fallback
-  return "Failed to sign up!";
+  // SerializedError has `message`
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof (error as SerializedError).message === "string"
+  ) {
+    return (error as SerializedError).message!;
+  }
+  return "Something went wrong";
 }

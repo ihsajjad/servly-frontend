@@ -6,3 +6,24 @@ export type UserType = {
   email: string;
   role: UserRoleType;
 };
+
+export type ProviderStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+
+export interface ProviderProfileType extends Document {
+  _id: string;
+  userId: string;
+  bio?: string;
+  skills: string[];
+  experienceYears: number;
+  hourlyRate?: number;
+  city: string;
+  address?: string;
+  nidNumber: string;
+  nidImageUrl: string;
+  certificateUrl?: string;
+  status: ProviderStatus;
+  ratingAvg: number;
+  totalReviews: number;
+  createdAt: Date;
+  updatedAt: Date;
+}

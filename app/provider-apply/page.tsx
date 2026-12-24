@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import ProviderApplyForm from "@/components/provider/provider-apply-form";
+import ProviderApplyForm from "./(components)/provider-application-form";
+import { Suspense } from "react";
+import Loading from "@/components/shared/loading";
 
 export const metadata: Metadata = {
   title: "Become a Provider",
@@ -28,7 +30,9 @@ export default function ProviderApplyPage() {
           </p>
         </div>
 
-        {/* <ProviderApplyForm /> */}
+        <Suspense fallback={<Loading label="Loading form..." />}>
+          <ProviderApplyForm />
+        </Suspense>
       </div>
     </div>
   );

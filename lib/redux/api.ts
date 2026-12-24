@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { UserType } from "../data-types";
+import { ProviderProfileType, UserType } from "../data-types";
+import { ProviderApplyPayload } from "@/app/provider-apply/(components)/provider-application-form";
 
 // Union type for either a successful response or a Zod validation error
 export type ApiResponse<T = unknown> = {
@@ -48,6 +49,25 @@ export const api = createApi({
       }),
       invalidatesTags: ["CurrentUser"],
     }),
+
+    uploadFile: builder.mutation<ApiResponse<{ url: string }>, FormData>({
+      query: (data) => ({
+        url: "/api/global/upload",
+        method: "POST",
+        body: data,
+      }),
+    }),
+
+    applyProvider: builder.mutation<
+      ApiResponse<ProviderProfileType>,
+      ProviderApplyPayload
+    >({
+      query: (data) => ({
+        url: "/api/provider/apply",
+        method: "POST",
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -56,4 +76,6 @@ export const {
   useSignInMutation,
   useGetCurrentUserQuery,
   useSignOutMutation,
+  useUploadFileMutation,
+  useApplyProviderMutation,
 } = api;
