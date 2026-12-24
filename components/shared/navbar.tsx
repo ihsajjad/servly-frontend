@@ -68,8 +68,6 @@ const Navbar = () => {
   const toggleTheme = () =>
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
-  if (isDashboard) return null;
-
   const handlSignOut = async () => {
     const res = await signOut();
 
@@ -82,6 +80,8 @@ const Navbar = () => {
       toast.error(getMutationError(res.error));
     }
   };
+
+  if (isDashboard) return null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50">

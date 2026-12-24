@@ -15,7 +15,7 @@ export const api = createApi({
     credentials: "include",
   }),
   reducerPath: "api",
-  tagTypes: ["CurrentUser"],
+  tagTypes: ["CurrentUser", "Providers"],
   endpoints: (builder) => ({
     getCurrentUser: builder.query<ApiResponse<UserType>, void>({
       query: () => "/api/user/me",
@@ -68,6 +68,11 @@ export const api = createApi({
         body: data,
       }),
     }),
+
+    getProviders: builder.query<ApiResponse<UserType>, void>({
+      query: () => "/api/provider/get-providers",
+      providesTags: ["Providers"],
+    }),
   }),
 });
 
@@ -78,4 +83,5 @@ export const {
   useSignOutMutation,
   useUploadFileMutation,
   useApplyProviderMutation,
+  useGetProvidersQuery,
 } = api;

@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -9,24 +9,41 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeftOpen,
+  LayoutDashboard,
+  Users,
+  Wrench,
+  CreditCard,
+  Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react/types";
+import { useSelector } from "react-redux";
+import { RootState } from "@/lib/redux";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
-  navItems: { href: string; label: string; icon: LucideIcon }[];
 }
 
-export default function DashboardLayout({
-  children,
-  navItems,
-}: DashboardLayoutProps) {
+type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+};
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const closeMobile = () => setMobileOpen(false);
+
+  const { user, isLoading } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("admin-sidebar-collapsed");
@@ -34,8 +51,9 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
+    if (!mounted) return;
     localStorage.setItem("admin-sidebar-collapsed", String(collapsed));
-  }, [collapsed]);
+  }, [collapsed, mounted]);
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -67,6 +85,26 @@ export default function DashboardLayout({
   }, []);
 
   const sidebarWidth = collapsed ? "w-[76px]" : "w-64";
+
+  const navItems: NavItem[] = [];
+  if (mounted && !isLoading && user?.role === "ADMIN") {
+    navItems.push(
+      { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+      { label: "Users", href: "/dashboard/admin/users", icon: Users },
+      { label: "Providers", href: "/dashboard/admin/providers", icon: Wrench },
+      {
+        label: "Payments",
+        href: "/dashboard/admin/payments",
+        icon: CreditCard,
+      },
+      {
+        label: "Verifications",
+        href: "/dashboard/admin/verifications",
+        icon: ShieldCheck,
+      },
+      { label: "Settings", href: "/dashboard/admin/settings", icon: Settings },
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -168,45 +206,59 @@ export default function DashboardLayout({
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto px-2 py-2">
-          <ul className="flex flex-col gap-0.5">
-            {navItems.map(({ href, label, icon: Icon }) => {
-              const isActive =
-                href === "/dashboard/admin"
-                  ? pathname === href
-                  : pathname.startsWith(href);
+          {mounted ? (
+            <ul className="flex flex-col gap-0.5">
+              {navItems.map(({ href, label, icon: Icon }) => {
+                const isActive =
+                  href === "/dashboard/admin"
+                    ? pathname === href
+                    : pathname.startsWith(href);
 
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={closeMobile}
-                    className={cn(
-                      "group flex items-center rounded-lg text-sm font-medium transition-colors",
-                      collapsed
-                        ? "justify-center px-2 py-2.5"
-                        : "gap-3 px-3 py-2.5",
-                      isActive
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                    title={collapsed ? label : undefined}
-                  >
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                      <Icon />
-                    </span>
-                    {!collapsed && (
-                      <>
-                        <span className="flex-1 truncate">{label}</span>
-                        {isActive && (
-                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        )}
-                      </>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={closeMobile}
+                      className={cn(
+                        "group flex items-center rounded-lg text-sm font-medium transition-colors",
+                        collapsed
+                          ? "justify-center px-2 py-2.5"
+                          : "gap-3 px-3 py-2.5",
+                        isActive
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                      title={collapsed ? label : undefined}
+                    >
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                        <Icon />
+                      </span>
+                      {!collapsed && (
+                        <>
+                          <span className="flex-1 truncate">{label}</span>
+                          {isActive && (
+                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          )}
+                        </>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="flex flex-col gap-0.5" aria-hidden="true">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <li
+                  key={i}
+                  className={cn(
+                    "animate-pulse rounded-lg bg-muted/60",
+                    collapsed ? "mx-auto h-9 w-9" : "h-9 w-full",
+                  )}
+                />
+              ))}
+            </ul>
+          )}
         </nav>
 
         {/* Sidebar Footer */}

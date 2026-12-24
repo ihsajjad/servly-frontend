@@ -9,7 +9,7 @@ export type UserType = {
 
 export type ProviderStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
 
-export interface ProviderProfileType extends Document {
+export type ProviderProfileType = {
   _id: string;
   userId: string;
   bio?: string;
@@ -26,4 +26,12 @@ export interface ProviderProfileType extends Document {
   totalReviews: number;
   createdAt: Date;
   updatedAt: Date;
-}
+};
+
+export type PaginatedData<T = unknown> = {
+  data: T[];
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+};
