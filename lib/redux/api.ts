@@ -4,6 +4,7 @@ import {
   ProviderProfileType,
   ProvidersQuery,
   ProviderStatus,
+  UsersQuery,
   UserType,
 } from "../data-types";
 import { ProviderApplyPayload } from "@/app/provider-apply/(components)/provider-application-form";
@@ -21,7 +22,7 @@ export const api = createApi({
     credentials: "include",
   }),
   reducerPath: "api",
-  tagTypes: ["CurrentUser", "Providers"],
+  tagTypes: ["CurrentUser", "Providers", "Users"],
   endpoints: (builder) => ({
     getCurrentUser: builder.query<ApiResponse<UserType>, void>({
       query: () => "/api/user/me",
@@ -54,6 +55,14 @@ export const api = createApi({
         method: "POST",
       }),
       invalidatesTags: ["CurrentUser"],
+    }),
+
+    getUsers: builder.query<ApiResponse<PaginatedData<UserType>>, UsersQuery>({
+      query: (params) => ({
+        url: "/api/user/all-users",
+        params,
+      }),
+      providesTags: ["Users"],
     }),
 
     uploadFile: builder.mutation<ApiResponse<{ url: string }>, FormData>({
@@ -106,6 +115,7 @@ export const {
   useSignInMutation,
   useGetCurrentUserQuery,
   useSignOutMutation,
+  useGetUsersQuery,
   useUploadFileMutation,
   useApplyProviderMutation,
   useGetProvidersQuery,

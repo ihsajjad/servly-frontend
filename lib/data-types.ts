@@ -5,6 +5,9 @@ export type UserType = {
   name: string;
   email: string;
   role: UserRoleType;
+  isBlocked: boolean;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type ProviderStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
@@ -50,6 +53,16 @@ export type ProvidersQuery = {
   search?: string;
   status?: string;
   city?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+};
+
+export type UsersQuery = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: "CUSTOMER" | "PROVIDER" | "ADMIN";
+  isBlocked?: "true" | "false";
   sortBy?: string;
   sortOrder?: "asc" | "desc";
 };
