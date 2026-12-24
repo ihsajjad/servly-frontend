@@ -186,14 +186,12 @@ const Navbar = () => {
                   Settings
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive">
+                <DropdownMenuItem>
                   <Button
-                    variant="ghost"
+                    variant="destructive"
                     size="sm"
-                    nativeButton={false}
                     onClick={handlSignOut}
-
-                    // render={<Link href="/login" />}
+                    className="cursor-pointer w-full"
                   >
                     <LogOut className="mr-2 h-4 w-4" />
                     Log out{" "}

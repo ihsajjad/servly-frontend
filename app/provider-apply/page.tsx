@@ -1,3 +1,5 @@
+export const instant = false;
+
 import type { Metadata } from "next";
 import ProviderApplyForm from "./(components)/provider-application-form";
 import { Suspense } from "react";

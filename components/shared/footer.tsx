@@ -113,7 +113,10 @@ const Footer = () => {
                 { label: "Help Center", href: "/help" },
                 { label: "Privacy Policy", href: "/privacy" },
                 { label: "Terms of Service", href: "/terms" },
-                { label: "Become a Provider", href: "/provider/apply" },
+                {
+                  label: "Become a Provider",
+                  href: "/provider-apply",
+                },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
