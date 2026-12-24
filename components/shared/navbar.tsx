@@ -27,12 +27,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserType } from "@/lib/data-types";
-import { useGetCurrentUserQuery, useSignOutMutation } from "@/lib/redux/api";
+import {
+  api,
+  useGetCurrentUserQuery,
+  useSignOutMutation,
+} from "@/lib/redux/api";
 import { getMutationError } from "@/lib/utils";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/redux";
-import { setUser } from "@/lib/redux/features/authSlice";
+import { clearUser, setUser } from "@/lib/redux/features/authSlice";
 
 const routes = [
   { label: "Home", href: "/" },
@@ -70,14 +74,14 @@ const Navbar = () => {
     const res = await signOut();
 
     if (res.data) {
-      dispatch(setUser(null)); // clearing the state
+      dispatch(clearUser()); // clearing the state
+      dispatch(api.util.invalidateTags(["CurrentUser"])); // force refetch
+
       toast.success("Sign in successfull!");
     } else {
       toast.error(getMutationError(res.error));
     }
   };
-
-  // const dashboardLink = user?.role == "ADMIN" ? "/dashboard/"
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50">
@@ -171,17 +175,24 @@ const Navbar = () => {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   render={
-                    <Link href={`/dashboard/${user.role.toLowerCase()}`} />
+                    <Link
+                      href={`/dashboard/${user.role.toLowerCase()}`}
+                      className="cursor-pointer"
+                    />
                   }
                 >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/profile" />}>
+                <DropdownMenuItem
+                  render={<Link href="/profile" className="cursor-pointer" />}
+                >
                   <User className="mr-2 h-4 w-4" />
                   Profile
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/settings" />}>
+                <DropdownMenuItem
+                  render={<Link href="/settings" className="cursor-pointer" />}
+                >
                   <Settings className="mr-2 h-4 w-4" />
                   Settings
                 </DropdownMenuItem>
