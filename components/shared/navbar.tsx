@@ -58,8 +58,6 @@ const Navbar = () => {
 
   const isDashboard = pathname.startsWith("/dashboard");
 
-  // const user: UserType | null = data?.data ?? null;
-
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -70,14 +68,16 @@ const Navbar = () => {
 
   const handlSignOut = async () => {
     const res = await signOut();
-    dispatch(setUser(null)); // clearing the state
 
     if (res.data) {
+      dispatch(setUser(null)); // clearing the state
       toast.success("Sign in successfull!");
     } else {
       toast.error(getMutationError(res.error));
     }
   };
+
+  // const dashboardLink = user?.role == "ADMIN" ? "/dashboard/"
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/70 backdrop-blur-xl supports-backdrop-filter:bg-background/50">
@@ -169,7 +169,11 @@ const Navbar = () => {
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem render={<Link href="/dashboard" />}>
+                <DropdownMenuItem
+                  render={
+                    <Link href={`/dashboard/${user.role.toLowerCase()}`} />
+                  }
+                >
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
                 </DropdownMenuItem>
