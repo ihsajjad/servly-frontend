@@ -4,6 +4,7 @@ import {
   ProviderProfileType,
   ProvidersQuery,
   ProviderStatus,
+  UserRoleType,
   UsersQuery,
   UserType,
 } from "../data-types";
@@ -65,6 +66,19 @@ export const api = createApi({
       providesTags: ["Users"],
     }),
 
+    changeUserRole: builder.mutation<
+      ApiResponse<UserType>,
+      { userId: string; role: UserRoleType }
+    >({
+      query: (data) => ({
+        url: "/api/user/change-role",
+        method: "PUT",
+        headers: { "Content-Type": "Application/json" },
+        body: data,
+      }),
+      invalidatesTags: ["Users"],
+    }),
+
     uploadFile: builder.mutation<ApiResponse<{ url: string }>, FormData>({
       query: (data) => ({
         url: "/api/global/upload",
@@ -116,6 +130,7 @@ export const {
   useGetCurrentUserQuery,
   useSignOutMutation,
   useGetUsersQuery,
+  useChangeUserRoleMutation,
   useUploadFileMutation,
   useApplyProviderMutation,
   useGetProvidersQuery,

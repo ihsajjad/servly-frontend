@@ -62,7 +62,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/shared/loading";
 import EmptyState from "@/components/shared/empty-state";
-import { useGetUsersQuery } from "@/lib/redux/api";
+import { useChangeUserRoleMutation, useGetUsersQuery } from "@/lib/redux/api";
 import { getMutationError } from "@/lib/utils";
 import type { UserRoleType, UserType } from "@/lib/data-types";
 
@@ -120,7 +120,7 @@ const UsersPage = () => {
     sortOrder,
   });
 
-  //   const [changeRole] = useChangeUserRoleMutation();
+  const [changeRole] = useChangeUserRoleMutation();
   //   const [toggleBlock] = useToggleBlockUserMutation();
 
   const users = data?.data.data ?? [];
@@ -132,14 +132,14 @@ const UsersPage = () => {
     newRole: UserType["role"],
   ) => {
     setPendingId(userId);
-    // try {
-    //   const res = await changeRole({ userId, role: newRole }).unwrap();
-    //   toast.success(res.message || `Role changed to ${newRole.toLowerCase()}`);
-    // } catch (err) {
-    //   toast.error(getMutationError(err));
-    // } finally {
-    //   setPendingId(null);
-    // }
+    try {
+      const res = await changeRole({ userId, role: newRole }).unwrap();
+      toast.success(res.message || `Role changed to ${newRole.toLowerCase()}`);
+    } catch (err) {
+      toast.error(getMutationError(err));
+    } finally {
+      setPendingId(null);
+    }
   };
 
   const handleToggleBlock = async (user: UserType) => {
